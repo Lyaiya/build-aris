@@ -29,7 +29,7 @@
 
 ## 添加新项目
 
-在 `projects/` 下新建 `<tag>.json` 即可自动纳入每日构建（也可在 Actions 页面手动触发，勾选 `force` 可强制重编）：
+在 `projects/` 下新建 `<tag>.json` 即可自动纳入定时构建（每 6 小时检查一次，也可在 Actions 页面手动触发，勾选 `force` 可强制重编）：
 
 ```json
 {

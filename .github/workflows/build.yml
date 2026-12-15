@@ -2,7 +2,8 @@ name: Build
 
 on:
   schedule:
-    - cron: "0 3 * * *"
+    # Every 6 hours at 01:57, 07:57, 13:57 and 19:57 Asia/Shanghai
+    - cron: "57 5,11,17,23 * * *"
   workflow_dispatch:
     inputs:
       force:
