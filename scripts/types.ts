@@ -12,9 +12,16 @@ const TargetConfigSchema = z.object({
   artifact: z.string(),
 });
 
+const ProjectHooksSchema = z.object({
+  setup: z.string().optional(),
+  pre_build: z.string().optional(),
+  post_build: z.string().optional(),
+});
+
 export const ProjectConfigSchema = z.object({
   tag: z.string(),
   upstream: z.string(),
+  hooks: ProjectHooksSchema.optional(),
   targets: z.array(TargetConfigSchema),
 });
 
@@ -41,6 +48,7 @@ export const ReleaseAssetsResponseSchema = z.object({
 });
 
 export type TargetConfig = z.infer<typeof TargetConfigSchema>;
+export type ProjectHooks = z.infer<typeof ProjectHooksSchema>;
 export type ProjectConfig = z.infer<typeof ProjectConfigSchema>;
 export type LatestMap = z.infer<typeof LatestMapSchema>;
 export type ReleaseAsset = z.infer<typeof ReleaseAssetSchema>;

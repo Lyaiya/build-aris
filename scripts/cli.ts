@@ -1,8 +1,8 @@
 #!/usr/bin/env bun
 import { appendFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
-import { buildTarget } from "./build.ts";
+import { dirname, join, resolve } from "node:path";
+import { buildTarget, runSetup } from "./build.ts";
 import { discoverProjectFiles, loadProject } from "./config.ts";
 import { fetchLatestJson, publishArtifact } from "./release.ts";
 import type { TargetConfig } from "./types.ts";
@@ -25,6 +25,7 @@ function appendStepSummary(tag: string, rows: string[]): void {
 
 async function runProject(filePath: string): Promise<void> {
   const project = await loadProject(filePath);
+  const projectDir = resolve(dirname(filePath));
   const { tag } = project;
   const force = process.env.FORCE === "true";
 
@@ -65,10 +66,13 @@ async function runProject(filePath: string): Promise<void> {
       if (!upstreamDir) {
         upstreamDir = join(workDir, `src-${clonedDirs.size}`);
         await cloneUpstream(project.upstream, version, upstreamDir);
+        if (project.hooks?.setup) {
+          await runSetup(project.hooks.setup, upstreamDir, projectDir);
+        }
         clonedDirs.set(version, upstreamDir);
       }
 
-      const built = await buildTarget(target, upstreamDir, outDir, version);
+      const built = await buildTarget(target, upstreamDir, outDir, version, projectDir, project.hooks);
       const published = await publishArtifact(project, built, version, latest);
       latest = published.latest;
       summaryRows.push(
@@ -84,7 +88,7 @@ async function runProject(filePath: string): Promise<void> {
 
 const files = discoverProjectFiles();
 if (files.length === 0) {
-  throw new Error("No project configs found in projects/*.json");
+  throw new Error("No project manifests found in projects/*/manifest.json");
 }
 
 const failed: string[] = [];
