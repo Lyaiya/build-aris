@@ -3,6 +3,7 @@
   "upstream": "subframe7536/maple-font",
   "hooks": {
     "setup": "uv run --no-project --with fonttools \"$PROJECT_DIR/prepare.py\"",
+    "pre_build": "rm -rf fonts/archive",
     "post_build": "uv run --no-project --with fonttools \"$PROJECT_DIR/repack.py\" \"$ARTIFACT_PATH\""
   },
   "targets": [
@@ -15,7 +16,7 @@
     {
       "name": "maple-mono-normal-snfm-cn-unhinted",
       "ref": "latest",
-      "build": "uv run --no-project --python 3.12 --with-requirements requirements.txt build.py --ttf-only --normal --nf-mono --cn --no-hinted --archive",
+      "build": "uv run --no-project --python 3.12 --with-requirements requirements.txt build.py --ttf-only --normal --nf-mono --cn --no-hinted --cache --archive",
       "artifact": "fonts/archive/MapleMonoNormal-NF-CN-unhinted.zip"
     },
     {
@@ -27,7 +28,7 @@
     {
       "name": "maple-mono-normal-snfm-cn-unhinted-beta",
       "ref": "prelatest",
-      "build": "uv run --no-project --python 3.12 --with-requirements requirements.txt build.py --format ttf --normal --nf-mono --cjk cn --no-hinted --no-cjk-hinted --archive",
+      "build": "uv run --no-project --python 3.12 --with-requirements requirements.txt build.py --format ttf --normal --nf-mono --cjk cn --no-hinted --no-cjk-hinted --cache --archive",
       "artifact": "fonts/archive/MapleMonoNormal-NFMono-CN*.zip"
     }
   ]
