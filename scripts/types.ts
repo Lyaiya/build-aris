@@ -5,6 +5,11 @@ export const REF = {
   PRELATEST: "prelatest",
 } as const;
 
+export const SOURCE_TYPE = {
+  GITHUB: "github",
+  CMD: "cmd",
+} as const;
+
 const TargetConfigSchema = z.object({
   name: z.string(),
   ref: z.string().default(REF.LATEST),
@@ -18,9 +23,14 @@ const ProjectHooksSchema = z.object({
   post_build: z.string().optional(),
 });
 
+const ProjectSourceSchema = z.object({
+  type: z.enum(SOURCE_TYPE),
+  value: z.string(),
+});
+
 export const ProjectConfigSchema = z.object({
   tag: z.string(),
-  upstream: z.string(),
+  source: ProjectSourceSchema,
   hooks: ProjectHooksSchema.optional(),
   targets: z.array(TargetConfigSchema),
 });
@@ -49,6 +59,7 @@ export const ReleaseAssetsResponseSchema = z.object({
 
 export type TargetConfig = z.infer<typeof TargetConfigSchema>;
 export type ProjectHooks = z.infer<typeof ProjectHooksSchema>;
+export type ProjectSource = z.infer<typeof ProjectSourceSchema>;
 export type ProjectConfig = z.infer<typeof ProjectConfigSchema>;
 export type LatestMap = z.infer<typeof LatestMapSchema>;
 export type ReleaseAsset = z.infer<typeof ReleaseAssetSchema>;

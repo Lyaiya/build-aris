@@ -5,8 +5,8 @@ import { dirname, join, resolve } from "node:path";
 import { buildTarget, runSetup } from "./build.ts";
 import { discoverProjectFiles, loadProject } from "./config.ts";
 import { fetchLatestJson, publishArtifact } from "./release.ts";
+import { prepareSource, resolveVersion } from "./source.ts";
 import type { TargetConfig } from "./types.ts";
-import { cloneUpstream, resolveUpstreamTag } from "./upstream.ts";
 
 function appendStepSummary(tag: string, rows: string[]): void {
   const summaryPath = process.env.GITHUB_STEP_SUMMARY;
@@ -36,9 +36,9 @@ async function runProject(filePath: string): Promise<void> {
   for (const target of project.targets) {
     let version = resolvedRefs.get(target.ref);
     if (!version) {
-      version = await resolveUpstreamTag(project.upstream, target.ref);
+      version = await resolveVersion(project.source, target.ref, projectDir);
       resolvedRefs.set(target.ref, version);
-      console.log(`Resolved ${project.upstream} (${target.ref}) -> ${version}`);
+      console.log(`Resolved ${project.source.value} (${target.ref}) -> ${version}`);
     }
 
     if (force || latest[target.name]?.version !== version) {
@@ -65,7 +65,7 @@ async function runProject(filePath: string): Promise<void> {
       let upstreamDir = clonedDirs.get(version);
       if (!upstreamDir) {
         upstreamDir = join(workDir, `src-${clonedDirs.size}`);
-        await cloneUpstream(project.upstream, version, upstreamDir);
+        await prepareSource(project.source, version, upstreamDir);
         if (project.hooks?.setup) {
           await runSetup(project.hooks.setup, upstreamDir, projectDir);
         }

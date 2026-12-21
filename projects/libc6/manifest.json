@@ -1,0 +1,14 @@
+{
+  "tag": "libc6",
+  "source": {
+    "type": "cmd",
+    "value": "sudo apt-get -qq update >/dev/null && apt-cache policy libc6 | awk '/Candidate:/ {print $2}'"
+  },
+  "targets": [
+    {
+      "name": "libc6-linux-x86_64",
+      "build": "bash \"$PROJECT_DIR/build.sh\"",
+      "artifact": "dist/libc6-linux-x86_64.tar.gz"
+    }
+  ]
+}
