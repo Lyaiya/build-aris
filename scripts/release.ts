@@ -73,7 +73,7 @@ export async function publishArtifact(
   if ((await fetchReleaseAssets(project.tag)) === null) {
     console.log(`Creating release '${project.tag}'...`);
     const notes = `Automated builds for \`${project.tag}\`.`;
-    await $`gh release create ${project.tag} --title ${project.tag} --notes ${notes}`;
+    await $`gh release create ${project.tag} --title ${project.tag} --notes ${notes} --latest=false`;
   }
 
   // Upload the versioned artifact before updating latest.json so consumers never see a dangling reference.
