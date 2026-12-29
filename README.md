@@ -52,7 +52,7 @@
   - `type`：`github`（克隆 GitHub Release）或 `cmd`（命令探测版本，不克隆仓库）。
   - `value`：对应 `owner/repo` 或探测版本号的命令。
 - `hooks`：可选，项目级生命周期钩子（均可通过 `$PROJECT_DIR` 引用当前项目目录）：
-  - `setup`：每个克隆出来的上游版本首次编译前执行一次。
+  - `setup`：每个版本在工作目录首次编译前执行一次。
   - `pre_build`：每个目标执行 `build` 前运行。
   - `post_build`：每个目标匹配到产物并复制到 `$ARTIFACT_PATH` 后运行（可用 `$ARTIFACT_PATH`）。
 - `targets`：该 tag 下要产出的目标列表（发布产物自动命名为 `<name>-<version><ext>`）：

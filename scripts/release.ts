@@ -1,4 +1,6 @@
-import { dirname, join } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { $ } from "bun";
 import {
   LatestMapSchema,
@@ -56,6 +58,34 @@ async function fetchReleaseAssets(tag: string): Promise<ReleaseAsset[] | null> {
   return ReleaseAssetsResponseSchema.parse(res.json()).assets;
 }
 
+export function pruneLatest(
+  latest: LatestMap,
+  targets: TargetConfig[],
+): { latest: LatestMap; removed: string[] } {
+  const activeNames = new Set(targets.map((t) => t.name));
+  const kept: LatestMap = {};
+  const removed: string[] = [];
+  for (const [name, entry] of Object.entries(latest)) {
+    if (activeNames.has(name)) {
+      kept[name] = entry;
+    } else {
+      removed.push(name);
+    }
+  }
+  return { latest: kept, removed };
+}
+
+export async function uploadLatestJson(tag: string, latest: LatestMap): Promise<void> {
+  const dir = mkdtempSync(join(tmpdir(), "build-aris-latest-"));
+  try {
+    const latestPath = join(dir, "latest.json");
+    await Bun.write(latestPath, `${JSON.stringify(latest, null, 2)}\n`);
+    await $`gh release upload ${tag} ${latestPath} --clobber`;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 export async function fetchLatestJson(tag: string): Promise<LatestMap> {
   const assets = await fetchReleaseAssets(tag);
   if (!assets?.some((a) => a.name === "latest.json")) return {};
@@ -81,14 +111,12 @@ export async function publishArtifact(
   await $`gh release upload ${project.tag} ${built.assetPath} --clobber`;
 
   const latest: LatestMap = {
-    ...currentLatest,
+    ...pruneLatest(currentLatest, project.targets).latest,
     [built.target.name]: { version, asset: built.assetName, sha256 },
   };
 
-  const latestPath = join(dirname(built.assetPath), "latest.json");
-  await Bun.write(latestPath, `${JSON.stringify(latest, null, 2)}\n`);
   console.log(`Updating latest.json in release '${project.tag}' for target '${built.target.name}'...`);
-  await $`gh release upload ${project.tag} ${latestPath} --clobber`;
+  await uploadLatestJson(project.tag, latest);
 
   const assets = (await fetchReleaseAssets(project.tag)) ?? [];
   for (const oldName of selectPruneTargets(assets, built.target.name, project.targets, KEEP_VERSIONS, latest)) {

@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { buildTarget, runSetup } from "./build.ts";
 import { discoverProjectFiles, loadProject } from "./config.ts";
-import { fetchLatestJson, publishArtifact } from "./release.ts";
+import { fetchLatestJson, pruneLatest, publishArtifact, uploadLatestJson } from "./release.ts";
 import { prepareSource, resolveVersion } from "./source.ts";
 import type { TargetConfig } from "./types.ts";
 
@@ -48,10 +48,19 @@ async function runProject(filePath: string): Promise<void> {
     }
   }
 
+  const { latest: cleanedLatest, removed } = pruneLatest(latest, project.targets);
+
   if (pending.length === 0) {
-    console.log(`All targets for '${tag}' are up to date.`);
+    if (removed.length > 0) {
+      console.log(`Pruning stale target(s) from latest.json for '${tag}': ${removed.join(", ")}`);
+      await uploadLatestJson(tag, cleanedLatest);
+    } else {
+      console.log(`All targets for '${tag}' are up to date.`);
+    }
     return;
   }
+
+  latest = cleanedLatest;
 
   const workDir = mkdtempSync(join(tmpdir(), `build-aris-${tag}-`));
   const outDir = join(workDir, "out");
