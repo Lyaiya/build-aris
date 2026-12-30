@@ -105,8 +105,8 @@ def _convert_symbols_to_nf_base(ttf_bytes: bytes, output_path: Path) -> int:
                 for comp in g.components:
                     comp.glyphName = name_map[comp.glyphName]
                     if dy and hasattr(comp, "transform") and hasattr(comp, "y"):
-                        (_, xy), (_, yy) = comp.transform
-                        comp.x = round(comp.x - xy * dy)
+                        (_, _), (yx, yy) = comp.transform
+                        comp.x = round(comp.x - yx * dy)
                         comp.y = round(comp.y + (1 - yy) * dy)
             elif dy and g.numberOfContours > 0:
                 g.coordinates.translate((0, dy))
