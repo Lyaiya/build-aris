@@ -13,19 +13,13 @@ from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
 
-BASE_CANDIDATES = (
-    Path("sources/MapleMono-NF-Base-Mono.ttf"),
-    Path("source/MapleMono-NF-Base-Mono.ttf"),
-)
+NF_BASE_PATH = Path("sources/MapleMono-NF-Base-Mono.ttf")
 
 
 def _find_nf_base() -> Path:
-    for candidate in BASE_CANDIDATES:
-        if candidate.is_file():
-            return candidate
-    raise FileNotFoundError(
-        f"Cannot find MapleMono-NF-Base-Mono.ttf in {[str(p) for p in BASE_CANDIDATES]}"
-    )
+    if NF_BASE_PATH.is_file():
+        return NF_BASE_PATH
+    raise FileNotFoundError(f"Cannot find {NF_BASE_PATH}")
 
 
 def _read_nerd_font_version() -> str | None:
